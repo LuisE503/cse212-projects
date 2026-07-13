@@ -1,3 +1,5 @@
+using System;
+
 /// <summary>
 /// This queue is circular.  When people are added via AddPerson, then they are added to the 
 /// back of the queue (per FIFO rules).  When GetNextPerson is called, the next person
@@ -40,11 +42,19 @@ public class TakingTurnsQueue
         else
         {
             Person person = _people.Dequeue();
+
+            // If the person has more than 1 turn, decrement the turn count and re-enqueue them
             if (person.Turns > 1)
             {
                 person.Turns -= 1;
                 _people.Enqueue(person);
             }
+            // If the person has 0 or fewer turns (infinite turns), re-enqueue them without modifying turns
+            else if (person.Turns <= 0)
+            {
+                _people.Enqueue(person);
+            }
+            // If the person has exactly 1 turn, they are not added back to the queue
 
             return person;
         }
