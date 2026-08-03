@@ -1,4 +1,7 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 
 public class BinarySearchTree : IEnumerable<int>
 {
@@ -81,6 +84,12 @@ public class BinarySearchTree : IEnumerable<int>
     private void TraverseBackward(Node? node, List<int> values)
     {
         // TODO Problem 3
+        if (node is not null)
+        {
+            TraverseBackward(node.Right, values);
+            values.Add(node.Data);
+            TraverseBackward(node.Left, values);
+        }
     }
 
     /// <summary>
@@ -102,5 +111,33 @@ public class BinarySearchTree : IEnumerable<int>
 public static class IntArrayExtensionMethods {
     public static string AsString(this IEnumerable array) {
         return "<IEnumerable>{" + string.Join(", ", array.Cast<int>()) + "}";
+    }
+}
+
+// Problem 5: Create Tree from Sorted List helper class extension
+public static class TreeExtensions
+{
+    public static BinarySearchTree CreateTreeFromSortedList(List<int> sortedNumbers)
+    {
+        var bst = new BinarySearchTree();
+        InsertMiddle(sortedNumbers, 0, sortedNumbers.Count - 1, bst);
+        return bst;
+    }
+
+    private static void InsertMiddle(List<int> sortedNumbers, int first, int last, BinarySearchTree bst)
+    {
+        if (first > last)
+        {
+            return;
+        }
+
+        int middle = first + (last - first) / 2;
+        bst.Insert(sortedNumbers[middle]);
+
+        // Recurse on the left half
+        InsertMiddle(sortedNumbers, first, middle - 1, bst);
+
+        // Recurse on the right half
+        InsertMiddle(sortedNumbers, middle + 1, last, bst);
     }
 }
